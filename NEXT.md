@@ -2,7 +2,7 @@
 
 None of these are in v0.1 scope unless Andrew moves them in.
 
-- **Identity Lab config as a fourth sample** (lab plan item 1C1): the lab's real agents, tools and scopes.
+- **Check the lab samples against the lab's Cedar policy automatically**, so they can't drift (D7). Today they are kept in sync by hand.
 - **GitHub Pages deploy workflow** when the repo goes public (D5), with `pages: write` scoped to that one job.
 - **Importers** that pre-fill the format from a Claude Desktop or Cursor MCP config (server names and commands), leaving reads and writes for the person to fill in.
 - **Score credential scopes**: flag broad scopes (for example a token with `repo` used only to read one repo).

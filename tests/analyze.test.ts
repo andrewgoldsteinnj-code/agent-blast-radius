@@ -166,5 +166,17 @@ test("sample results", () => {
     ["inbox_assistant", true, 75, "critical", "egress"],
     ["pr_reviewer", true, 75, "critical", "egress"],
     ["docs_helper", false, 2, "low", null],
+    ["researcher", false, 5, "low", null],
+    ["researcher", false, 20, "low", null],
   ]);
+});
+
+// The lab samples must match the lab's Cedar policy: the enforced researcher has
+// only the read tools, and only the hypothetical one can reach publish.
+test("Identity Lab samples: the allowlist is what removes the way out", () => {
+  const [enforced, open] = SAMPLES.slice(3).map(analyze);
+  assert.deepEqual(enforced.findings.map((f) => f.rule), ["UNTRUSTED_INPUT"]);
+  assert.deepEqual(enforced.legs.egress, []);
+  assert.ok(open.findings.some((f) => f.rule === "UNTRUSTED_TO_EGRESS"));
+  assert.deepEqual(SAMPLES[3].tools.map((t) => t.id), ["search_docs", "read_doc"]);
 });

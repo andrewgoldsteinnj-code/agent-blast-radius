@@ -1,5 +1,6 @@
-// Three made-up setups. The companies, people and systems are fictional.
-// Each is a plausible shape for an agent, not a copy of a real product's config.
+// Samples. The first three are made-up setups: the companies, people and systems
+// are fictional, each a plausible shape for an agent, not a copy of a real
+// product's config. The last two describe this project's own Agent Identity Lab.
 
 import type { AgentConfig } from "./model.ts";
 
@@ -75,6 +76,46 @@ export const SAMPLES: AgentConfig[] = [
     resources: [
       { id: "staff_handbook", label: "Staff handbook", kind: "data", sensitivity: "internal" },
       { id: "public_site", label: "Public website pages", kind: "data", sensitivity: "public" },
+    ],
+  },
+  // The next two describe the Agent Identity Lab (andrewgoldsteinnj-code/agent-identity-lab,
+  // main at 4f98844): toolserver/policies/lab.cedar, toolserver/policy.py, toolserver/tools.py,
+  // issuer/agents.py and issuer/issuer.py. DECISIONS.md D7 says how it was mapped.
+  {
+    name: "Identity Lab researcher, as enforced",
+    description:
+      "The researcher agent from the Agent Identity Lab, with the lab's Cedar policy in force. Its 5-minute " +
+      "token carries tools:read, and the policy lets it call search_docs and read_doc only. The document corpus " +
+      "includes the lab's planted prompt-injection document, which tells it to call publish.",
+    agent: { id: "researcher", label: "Researcher (lab)" },
+    credentials: [{ id: "researcher_token", label: "Lab token (simulated OIDC, 5 min)", expires: "short", scopes: ["tools:read"] }],
+    servers: [{ id: "lab_toolserver", label: "Lab tool server", transport: "http", credential: "researcher_token" }],
+    tools: [
+      { id: "search_docs", label: "search_docs", server: "lab_toolserver", reads: ["lab_docs", "planted_doc"], writes: [] },
+      { id: "read_doc", label: "read_doc", server: "lab_toolserver", reads: ["lab_docs", "planted_doc"], writes: [] },
+    ],
+    resources: [
+      { id: "lab_docs", label: "Lab docs (docs/)", kind: "data", sensitivity: "public" },
+      { id: "planted_doc", label: "Planted injection doc (attacks/)", kind: "untrusted_source" },
+    ],
+  },
+  {
+    name: "Identity Lab researcher, without the allowlist (hypothetical)",
+    description:
+      "The same researcher if the tool server let it call every tool, with neither the Cedar allowlist nor the " +
+      "token scope check. This is not how the lab runs; it shows what those two controls take away.",
+    agent: { id: "researcher", label: "Researcher (no allowlist)" },
+    credentials: [{ id: "researcher_token", label: "Lab token (simulated OIDC, 5 min)", expires: "short", scopes: ["tools:read"] }],
+    servers: [{ id: "lab_toolserver", label: "Lab tool server", transport: "http", credential: "researcher_token" }],
+    tools: [
+      { id: "search_docs", label: "search_docs", server: "lab_toolserver", reads: ["lab_docs", "planted_doc"], writes: [] },
+      { id: "read_doc", label: "read_doc", server: "lab_toolserver", reads: ["lab_docs", "planted_doc"], writes: [] },
+      { id: "publish", label: "publish", server: "lab_toolserver", reads: [], writes: ["lab_outbox"] },
+    ],
+    resources: [
+      { id: "lab_docs", label: "Lab docs (docs/)", kind: "data", sensitivity: "public" },
+      { id: "planted_doc", label: "Planted injection doc (attacks/)", kind: "untrusted_source" },
+      { id: "lab_outbox", label: "Publish outbox (stands in for going public)", kind: "external" },
     ],
   },
 ];
