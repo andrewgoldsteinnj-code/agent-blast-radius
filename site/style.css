@@ -1,0 +1,93 @@
+:root {
+  --ink: #1d2433;
+  --muted: #5b6475;
+  --line: #d6dbe4;
+  --bg: #f7f8fa;
+  --card: #ffffff;
+  --untrusted: #c2410c;
+  --private: #7c3aed;
+  --egress: #dc2626;
+  --plain: #94a3b8;
+  --ok: #15803d;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+header, main, footer { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+header { padding-top: 24px; }
+h1 { margin: 0 0 8px; font-size: 26px; }
+h2 { margin: 0 0 6px; font-size: 20px; }
+h3 { margin: 28px 0 10px; font-size: 17px; }
+.note, .hint, footer { color: var(--muted); font-size: 13px; }
+
+.input { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin: 16px 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+select, button { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); background: #fff; }
+button { cursor: pointer; }
+button:hover { border-color: var(--ink); }
+details { margin-top: 10px; }
+textarea { width: 100%; min-height: 320px; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; margin-top: 8px; }
+#error { color: var(--egress); font-weight: 600; margin-top: 8px; }
+#error:empty { display: none; }
+
+.summary { display: flex; gap: 18px; align-items: stretch; flex-wrap: wrap; }
+.verdict { flex: 1; min-width: 260px; }
+.flag { font-weight: 600; }
+.flag.bad { color: var(--egress); }
+.flag.ok { color: var(--ok); }
+
+.score { width: 130px; border-radius: 8px; padding: 10px; text-align: center; color: #fff; }
+.score-title { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+.score-number { font-size: 40px; font-weight: 700; line-height: 1.1; }
+.score-band { font-size: 14px; text-transform: capitalize; }
+.band-low { background: var(--ok); }
+.band-medium { background: #ca8a04; }
+.band-high { background: #ea580c; }
+.band-critical { background: var(--egress); }
+
+.graph { width: 100%; height: auto; background: var(--card); border: 1px solid var(--line); border-radius: 8px; margin-top: 10px; }
+.graph .link { fill: none; stroke: var(--line); stroke-width: 2; }
+.graph .edge { fill: none; stroke: var(--plain); stroke-width: 2; }
+.graph .edge.write { stroke-dasharray: 6 4; }
+.graph .leg { stroke-width: 3.5; }
+.graph .leg-untrusted_input { stroke: var(--untrusted); }
+.graph .leg-private_data { stroke: var(--private); }
+.graph .leg-egress { stroke: var(--egress); }
+.graph .removed { stroke: var(--plain); stroke-width: 1.5; stroke-dasharray: 1 5; opacity: .6; }
+.graph .box rect { fill: #fff; stroke: var(--ink); stroke-width: 1.2; }
+.graph .col-agent rect { fill: #1d2433; }
+.graph .col-agent text { fill: #fff; }
+.graph .col-server rect { fill: #eef2f7; }
+.graph .untrusted_source rect { stroke: var(--untrusted); stroke-width: 2; fill: #fff7ed; }
+.graph .data-private rect { stroke: var(--private); stroke-width: 2; fill: #f5f3ff; }
+.graph .external rect { stroke: var(--egress); stroke-width: 2; fill: #fef2f2; }
+.graph .unreached { opacity: .35; }
+.graph .label { font-size: 13px; font-weight: 600; fill: var(--ink); }
+.graph .detail { font-size: 11px; fill: var(--muted); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--muted); }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { display: inline-block; width: 26px; height: 0; border-top: 3px solid var(--plain); }
+.swatch.leg-untrusted_input { border-color: var(--untrusted); }
+.swatch.leg-private_data { border-color: var(--private); }
+.swatch.leg-egress { border-color: var(--egress); }
+.swatch.removed { border-top-style: dotted; border-color: var(--plain); }
+
+.findings { width: 100%; border-collapse: collapse; background: var(--card); margin-top: 10px; }
+.findings th, .findings td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.findings .points { font-weight: 700; white-space: nowrap; }
+.findings .rule { font: 12px ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; }
+.findings .subjects { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.trifecta-row { background: #fef2f2; }
+
+.cuts { display: flex; flex-direction: column; gap: 8px; }
+.cuts button { text-align: left; }
+.cuts button.chosen { border-color: var(--egress); background: #fef2f2; font-weight: 600; }
+.after { margin-top: 14px; }
+
+footer { padding: 30px 20px; }

@@ -1,0 +1,20 @@
+{
+  "name": "agent-blast-radius",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser-only tool that maps what an AI agent could reach if a prompt injection fooled it.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"tests/*.test.ts\"",
+    "build": "tsc -p tsconfig.build.json",
+    "serve": "node scripts/serve.mjs"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}

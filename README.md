@@ -1,3 +1,45 @@
 # Agent Blast Radius Analyzer
 
-Work in progress. See the open pull request.
+If a prompt injection fooled your AI agent, what could it reach?
+
+Describe an agent's MCP servers, tools, credentials and data in a small JSON file. The page draws everything the agent can touch, scores the risk with every point explained, flags the **lethal trifecta** (untrusted input + private data + a way to send data out, all in one agent), and shows the fewest permission cuts that break it, with a before and after view.
+
+It runs only in your browser. Nothing you load is sent anywhere.
+
+![Inbox assistant sample: score 75 critical before, 30 medium after removing send_email](docs/screenshot.png)
+
+## Try it
+```bash
+npm ci
+npm run build
+npm run serve   # http://127.0.0.1:8080/
+```
+Pick one of the three samples, edit the JSON, or load your own file. The format is in [SCHEMA.md](SCHEMA.md).
+
+## The samples (fictional)
+| Sample | Trifecta | Score | Smallest fix |
+|---|---|---|---|
+| Inbox assistant: reads a sales inbox, looks up the CRM, sends email | Yes | 75, critical | Remove `send_email` to any address (score drops to 30) |
+| Pull request reviewer: reads PR comments, reads a private repo, posts public comments | Yes | 75, critical | Remove public commenting, or stop reading PR text |
+| Docs helper: searches an internal handbook and a public site, answers the asker | No | 2, low | Nothing to cut |
+
+The companies and systems in the samples are made up. Scores come from running the analyzer on them; the tests pin these numbers.
+
+## How it scores
+Every point comes from a named rule, shown on the page next to the items it's about. Weights and the reasoning behind them are in [DECISIONS.md](DECISIONS.md) (D3). The trifecta check and the cut finder are in [src/analyze.ts](src/analyze.ts).
+
+## Known limits
+- The result is only as good as the config. It has to list what each tool *can* read and write, not what you meant it to.
+- Score weights are a judgment call, not calibrated against real incidents.
+- One agent per file. Chains of agents (one agent's output feeding another) aren't modelled.
+- Credential scopes are shown but not scored.
+- It doesn't connect to or scan any real MCP server, and doesn't read Claude Desktop or Cursor configs yet.
+- Cut suggestions remove permissions; narrowing one (for example "email only our own domain") is left to you.
+
+More ideas are in [NEXT.md](NEXT.md). Security design: [THREAT_MODEL.md](THREAT_MODEL.md), [SECURITY.md](SECURITY.md).
+
+## Development
+- `npm run typecheck`, `npm test` (Node 22.18+ test runner, no extra packages), `npm run build`.
+- CI runs the tests, gitleaks on full history and an OSV-Scanner gate on the lockfile.
+
+Built with Claude Code, reviewed by Andrew Goldstein. MIT license.
