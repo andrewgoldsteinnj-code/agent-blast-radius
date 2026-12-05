@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- No network calls and no third-party code. connect-src 'none' blocks fetch and XHR. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Agent Blast Radius Analyzer</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Agent Blast Radius Analyzer</h1>
+    <p>Describe an AI agent's MCP servers, tools, credentials and data. See everything it could reach if a
+      prompt injection fooled it, where the risk score comes from, and the fewest permission cuts that
+      break the <strong>lethal trifecta</strong> (untrusted input + private data + a way to send data out).</p>
+    <p class="note">Runs only in your browser. Nothing you load is sent anywhere. The three samples are
+      fictional setups, not real companies' configs.</p>
+  </header>
+
+  <main>
+    <section class="input">
+      <div class="controls">
+        <label>Sample <select id="sample"></select></label>
+        <label class="file">Or load a JSON file <input id="file" type="file" accept=".json,application/json"></label>
+        <button id="analyze" type="button">Analyze the config below</button>
+      </div>
+      <details>
+        <summary>Edit the config (JSON)</summary>
+        <textarea id="config" spellcheck="false" aria-label="Agent config as JSON"></textarea>
+      </details>
+      <div id="error" role="alert"></div>
+    </section>
+    <section id="results" aria-live="polite"></section>
+  </main>
+
+  <footer>
+    <p>v0.1. Built with Claude Code, reviewed by Andrew Goldstein. Scores are a documented judgment call,
+      not a standard. See the README for known limits.</p>
+  </footer>
+</body>
+</html>

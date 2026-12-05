@@ -1,0 +1,7 @@
+.env*
+*.pem
+*.key
+.claude/settings.local.json
+node_modules/
+site/js/
+osv.json
