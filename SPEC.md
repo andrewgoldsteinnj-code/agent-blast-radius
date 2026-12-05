@@ -14,5 +14,8 @@ Describe one AI agent's MCP servers, tools, credentials and data in a JSON file.
 - [x] Secure template from the Identity Lab: gitleaks, OSV-Scanner gate, SHA-pinned Actions, read-only token, CODEOWNERS, Dependabot.
 - [x] README with known limits, THREAT_MODEL.md, SECURITY.md.
 
-## Out of scope for v0.1
+## v0.2
+- [x] The Identity Lab's researcher as samples (lab plan item 1C1): as enforced, and a labelled hypothetical without the allowlist.
+
+## Out of scope
 Anything not listed above. New ideas go in NEXT.md.

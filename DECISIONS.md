@@ -17,3 +17,6 @@ Pages on a private repo needs a paid plan, like the branch ruleset in the Identi
 
 ## D6: osv_gate.py copied from the Identity Lab (Dec 5)
 The OSV-Scanner output format is the same for npm and pip, so `scripts/osv_gate.py` is copied unchanged. Its unit tests live in the lab repo; CI here runs it on the real lockfile. Python 3 is preinstalled on GitHub's Ubuntu runners.
+
+## D7: the Identity Lab as two samples (Dec 5, v0.2)
+Plan item 1C1 asks for the lab's own config. The format holds one agent per file, so the lab's researcher is shown twice: as enforced (the Cedar policy in `toolserver/policies/lab.cedar` gives it search_docs and read_doc only), and as a labelled hypothetical with publish added, to show what the allowlist and scope check remove. Mapping, from the lab's main at 4f98844: the corpus is `docs/` (public in the repo, so public data) plus `attacks/` (the planted injection, so an untrusted source); publish appends to an in-memory outbox that stands in for publishing, so it is an outside destination; tokens live 300 seconds (`TOKEN_TTL_SECONDS`), so short. The writer isn't a sample: it calls only publish and reads nothing, so there is nothing for it to be fooled by. Kept in sync by hand; the lab's policy could drift, which NEXT.md notes.
