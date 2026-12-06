@@ -18,6 +18,15 @@ test("every action is pinned to a full commit SHA", () => {
   }
 });
 
+test("CI runs the shared appsec-pipeline on the lockfile (D8)", () => {
+  const ci = read(".github/workflows/ci.yml");
+  assert.match(ci, /uses: andrewgoldsteinnj-code\/appsec-pipeline\/\.github\/workflows\/appsec\.yml@[0-9a-f]{40}\b/);
+  assert.match(ci, /osv-lockfiles: "package-lock\.json"/);
+  for (const off of ["secret-scan: false", "dependency-scan: false", "sast: false"]) {
+    assert.ok(!ci.includes(off), `CI turns off a scan: ${off}`);
+  }
+});
+
 test("every workflow's token is read-only", () => {
   for (const wf of workflows) {
     const text = read(`.github/workflows/${wf}`);

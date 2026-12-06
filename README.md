@@ -42,6 +42,6 @@ More ideas are in [NEXT.md](NEXT.md). Security design: [THREAT_MODEL.md](THREAT_
 
 ## Development
 - `npm run typecheck`, `npm test` (Node 22.18+ test runner, no extra packages), `npm run build`.
-- CI runs the tests, gitleaks on full history and an OSV-Scanner gate on the lockfile.
+- CI runs the tests, then the shared [appsec-pipeline](https://github.com/andrewgoldsteinnj-code/appsec-pipeline) workflow: gitleaks on full history, an OSV-Scanner gate on the lockfile, Semgrep and a CycloneDX SBOM.
 
 Built with Claude Code, reviewed by Andrew Goldstein. MIT license.
