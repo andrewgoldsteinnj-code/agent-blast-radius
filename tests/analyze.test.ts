@@ -169,6 +169,7 @@ test("sample results", () => {
     ["researcher", false, 5, "low", null],
     ["researcher", false, 20, "low", null],
     ["triage_bot", true, 72, "high", "egress"],
+    ["researcher", false, 27, "medium", null],
   ]);
 });
 
@@ -306,4 +307,26 @@ test("the chain sample: neither agent alone has a trifecta, the chain does", () 
   const a = analyze(chain);
   assert.deepEqual(a.agents.filter((x) => x.trifecta).map((x) => x.agent), ["refunds_agent"]);
   assert.deepEqual(a.tainted, ["ticket_queue"]);
+});
+
+// The two-agent lab sample must match the lab's Cedar policy (main at 2f25ad6):
+// researcher gets search_docs and read_doc, writer gets publish, nothing else
+// reaches the tool server. The handoff tools are demo code, not lab tools.
+test("Identity Lab, both agents: matches the policy and flags RT-01's path", () => {
+  const lab = SAMPLES.find((s) => s.name.startsWith("Identity Lab, researcher and writer"))!;
+  const gateTools = (agent: string) => {
+    const servers = lab.agents.find((a) => a.id === agent)!.servers.filter((s) => s.startsWith("lab_gate_"));
+    return lab.tools.filter((t) => servers.includes(t.server)).map((t) => t.id).sort();
+  };
+  assert.deepEqual(gateTools("researcher"), ["read_doc", "search_docs"]);
+  assert.deepEqual(gateTools("writer"), ["publish"]);
+
+  const a = analyze(lab);
+  assert.equal(a.trifecta, false); // the lab holds no private data
+  assert.deepEqual(a.tainted, ["handoff"]);
+  const writer = a.agents.find((x) => x.agent === "writer")!;
+  assert.deepEqual(writer.taintedReads, ["handoff"]);
+  assert.deepEqual(a.findings.find((f) => f.rule === "UNTRUSTED_TO_EGRESS")!.subjects, ["take_handoff", "publish"]);
+  // The researcher alone can't send anything out: the allowlist removes publish.
+  assert.deepEqual(a.agents.find((x) => x.agent === "researcher")!.legs.egress, []);
 });
