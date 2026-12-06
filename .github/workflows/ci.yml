@@ -21,48 +21,10 @@ jobs:
       - run: npm test
       - run: npm run build
 
-  secret-scan:
-    runs-on: ubuntu-latest
-    env:
-      GITLEAKS_VERSION: 8.30.1
-      # sha256 of gitleaks_8.30.1_linux_x64.tar.gz from the official release checksums file
-      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      - name: Install gitleaks (pinned, checksum verified)
-        run: |
-          tarball="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
-          curl -sSfLO "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${tarball}"
-          echo "${GITLEAKS_SHA256}  ${tarball}" | sha256sum -c -
-          tar xzf "${tarball}" gitleaks
-      - name: Scan full git history
-        run: ./gitleaks git --redact -v .
-
-  dependency-scan:
-    # Blocks on high or critical findings that have a fix (same threshold as the Identity Lab, its DECISIONS D14).
-    # Medium and low are printed and go on SECURITY.md's known-issues list.
-    runs-on: ubuntu-latest
-    env:
-      OSV_SCANNER_VERSION: 2.7.1
-      # sha256 of osv-scanner_linux_amd64 from the official v2.7.1 osv-scanner_SHA256SUMS file
-      OSV_SCANNER_SHA256: fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install OSV-Scanner (pinned, checksum verified)
-        run: |
-          bin="osv-scanner_linux_amd64"
-          curl -sSfLO "https://github.com/google/osv-scanner/releases/download/v${OSV_SCANNER_VERSION}/${bin}"
-          echo "${OSV_SCANNER_SHA256}  ${bin}" | sha256sum -c -
-          install -m 0755 "${bin}" ./osv-scanner
-      - name: Scan the lockfile
-        run: |
-          code=0
-          ./osv-scanner scan source --format json --lockfile package-lock.json > osv.json || code=$?
-          # 0 = no findings, 1 = findings (the gate decides). Anything else is a scanner error.
-          if [ "$code" -ne 0 ] && [ "$code" -ne 1 ]; then
-            echo "osv-scanner failed with exit code $code"; exit 1
-          fi
-      - name: Apply the blocking threshold
-        run: python3 scripts/osv_gate.py osv.json
+  appsec:
+    # Secret scan, dependency scan, Semgrep and an SBOM from the shared pipeline (DECISIONS D8).
+    # Pinned to a reviewed commit of andrewgoldsteinnj-code/appsec-pipeline.
+    uses: andrewgoldsteinnj-code/appsec-pipeline/.github/workflows/appsec.yml@48f21b96f253c447d0d45760c3197a30adfd513d # v0.1
+    with:
+      osv-lockfiles: "package-lock.json"
+      semgrep-configs: "p/typescript p/javascript p/security-audit"
