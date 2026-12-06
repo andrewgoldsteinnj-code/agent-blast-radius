@@ -80,7 +80,7 @@ export const SAMPLES: AgentConfig[] = [
     ],
   },
   // The next two describe the Agent Identity Lab (andrewgoldsteinnj-code/agent-identity-lab,
-  // main at 4f98844): toolserver/policies/lab.cedar, toolserver/policy.py, toolserver/tools.py,
+  // main at 2f25ad6, first mapped at 4f98844 before the lab history was rewritten): toolserver/policies/lab.cedar, toolserver/policy.py, toolserver/tools.py,
   // issuer/agents.py and issuer/issuer.py. DECISIONS.md D7 says how it was mapped.
   {
     name: "Identity Lab researcher, as enforced",
@@ -156,7 +156,7 @@ export const SAMPLES: AgentConfig[] = [
       { id: "any_email_address", label: "Email to any address", kind: "external" },
     ],
   },
-  // The Agent Identity Lab as it runs, both agents in one file: main at 1c59cfb.
+  // The Agent Identity Lab as it runs, both agents in one file: main at 2f25ad6.
   // Sources: toolserver/policies/lab.cedar, toolserver/policy.py, toolserver/tools.py,
   // toolserver/server.py (DEFAULT_CORPUS), issuer/agents.py, issuer/issuer.py and
   // agents/demo.py (handoff_ids). DECISIONS.md D10 says how it was mapped and what it can't show.

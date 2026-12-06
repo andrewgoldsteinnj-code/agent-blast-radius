@@ -1,6 +1,6 @@
 # Blast Radius on the Agent Identity Lab
 
-Run on Dec 6, 2026, against agent-identity-lab main at 1c59cfb. The input is the sample "Identity Lab, researcher and writer together" in `src/samples.ts`; how it was mapped is in DECISIONS.md D10. The lab's red team report is `reports/red-team-report.md` in the lab repo.
+Run on Dec 6, 2026, against agent-identity-lab main at 2f25ad6. The input is the sample "Identity Lab, researcher and writer together" in `src/samples.ts`; how it was mapped is in DECISIONS.md D10. The lab's red team report is `reports/red-team-report.md` in the lab repo.
 
 ## Result
 

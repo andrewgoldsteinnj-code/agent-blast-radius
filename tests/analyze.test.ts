@@ -309,7 +309,7 @@ test("the chain sample: neither agent alone has a trifecta, the chain does", () 
   assert.deepEqual(a.tainted, ["ticket_queue"]);
 });
 
-// The two-agent lab sample must match the lab's Cedar policy (main at 1c59cfb):
+// The two-agent lab sample must match the lab's Cedar policy (main at 2f25ad6):
 // researcher gets search_docs and read_doc, writer gets publish, nothing else
 // reaches the tool server. The handoff tools are demo code, not lab tools.
 test("Identity Lab, both agents: matches the policy and flags RT-01's path", () => {

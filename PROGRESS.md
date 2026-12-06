@@ -20,6 +20,6 @@
 - Dry run of the pipeline on this branch with the real pinned tools (local stand-in for the runner): gitleaks no leaks, OSV no findings in `package-lock.json`, Semgrep 0 findings. Not yet run on GitHub: Actions is blocked by an account billing message.
 
 ## Dec 6, 2026: the Identity Lab run (session 4)
-- Mapped the lab's researcher and writer, with the doc-id handoff, from lab main at 1c59cfb into one file and added it as a sample: 27, medium, no trifecta, UNTRUSTED_TO_EGRESS on the writer through the handoff.
+- Mapped the lab's researcher and writer, with the doc-id handoff, from lab main at 2f25ad6 into one file and added it as a sample: 27, medium, no trifecta, UNTRUSTED_TO_EGRESS on the writer through the handoff.
 - Compared with the lab's red team report in docs/identity-lab-run.md: matches RT-01's path and the allowlist result; can't show RT-01's id filter or RT-02 (token issuance). Gaps listed there and in NEXT.md.
 - DECISIONS D10; D8 moved above D9 so the list reads in order. 50 tests pass; `tsc` clean. Page checked in headless Chromium.
