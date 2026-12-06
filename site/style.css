@@ -67,6 +67,7 @@ textarea { width: 100%; min-height: 320px; font: 12px/1.4 ui-monospace, Menlo, C
 .graph .data-private rect { stroke: var(--private); stroke-width: 2; fill: #f5f3ff; }
 .graph .external rect { stroke: var(--egress); stroke-width: 2; fill: #fef2f2; }
 .graph .unreached { opacity: .35; }
+.graph .tainted rect { stroke: var(--untrusted); stroke-width: 2.5; stroke-dasharray: 6 3; }
 .graph .label { font-size: 13px; font-weight: 600; fill: var(--ink); }
 .graph .detail { font-size: 11px; fill: var(--muted); }
 
@@ -77,6 +78,7 @@ textarea { width: 100%; min-height: 320px; font: 12px/1.4 ui-monospace, Menlo, C
 .swatch.leg-private_data { border-color: var(--private); }
 .swatch.leg-egress { border-color: var(--egress); }
 .swatch.removed { border-top-style: dotted; border-color: var(--plain); }
+.swatch.tainted { border-top-style: dashed; border-color: var(--untrusted); }
 
 .findings { width: 100%; border-collapse: collapse; background: var(--card); margin-top: 10px; }
 .findings th, .findings td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -91,3 +93,4 @@ textarea { width: 100%; min-height: 320px; font: 12px/1.4 ui-monospace, Menlo, C
 .after { margin-top: 14px; }
 
 footer { padding: 30px 20px; }
+.findings td.yes { color: var(--egress); font-weight: 700; }

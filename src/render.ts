@@ -1,7 +1,7 @@
 // Draws the reach graph as SVG. Every piece of config text goes in through
 // textContent, never innerHTML, so a label like "<script>" stays text.
 
-import type { Analysis, Edge, Leg } from "./analyze.ts";
+import { edgeKey as key, type Analysis, type Edge, type Leg } from "./analyze.ts";
 import { BOX_H, BOX_W, layout } from "./layout.ts";
 import type { AgentConfig } from "./model.ts";
 
@@ -20,8 +20,6 @@ function text(x: number, y: number, value: string, cls: string): SVGTextElement 
   return t;
 }
 
-const key = (e: Edge) => `${e.tool}\u0000${e.mode}\u0000${e.resource}`;
-
 /**
  * The reach graph for one config. `removed` are permissions a suggested cut
  * took away: they are drawn faint and struck through so the change is visible.
@@ -34,12 +32,13 @@ export function renderGraph(cfg: AgentConfig, analysis: Analysis, removed: Edge[
     class: "graph",
   });
   const title = el("title");
-  title.textContent = `Reach graph for ${cfg.agent.label}`;
+  title.textContent = `Reach graph for ${cfg.agents.map((a) => a.label).join(", ")}`;
   svg.append(title);
 
   const legOf = new Map<string, Leg>();
   for (const leg of Object.keys(analysis.legs) as Leg[]) for (const e of analysis.legs[leg]) legOf.set(key(e), leg);
   const reachable = new Set(analysis.reachable);
+  const tainted = new Set(analysis.tainted);
 
   const right = (id: string) => { const b = l.boxes.get(id)!; return [b.x + BOX_W, b.y + BOX_H / 2]; };
   const left = (id: string) => { const b = l.boxes.get(id)!; return [b.x, b.y + BOX_H / 2]; };
@@ -66,10 +65,11 @@ export function renderGraph(cfg: AgentConfig, analysis: Analysis, removed: Edge[
     if (res) {
       classes.push(res.kind === "data" ? `data-${res.sensitivity}` : res.kind);
       if (!reachable.has(res.id)) classes.push("unreached");
+      if (tainted.has(res.id)) classes.push("tainted");
     }
     const g = el("g", { class: classes.join(" ") });
     const tip = el("title");
-    tip.textContent = `${box.label}\n${box.detail}`;
+    tip.textContent = `${box.label}\n${box.detail}${tainted.has(box.id) ? "\ncarries untrusted text from one agent to another" : ""}`;
     g.append(tip, el("rect", { x: box.x, y: box.y, width: BOX_W, height: BOX_H, rx: 6 }));
     g.append(text(box.x + 10, box.y + 19, box.label, "label"), text(box.x + 10, box.y + 35, box.detail, "detail"));
     svg.append(g);

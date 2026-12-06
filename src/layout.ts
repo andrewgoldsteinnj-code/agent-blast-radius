@@ -1,6 +1,6 @@
 // Pure graph layout: where every box goes. No DOM, so it is testable in Node.
-// Four columns, left to right: the agent, its MCP servers, their tools, and
-// the resources those tools touch.
+// Four columns, left to right: the agents, their MCP servers, the servers'
+// tools, and the resources those tools touch.
 
 import type { AgentConfig } from "./model.ts";
 
@@ -39,7 +39,7 @@ function expiryText(expires: string): string {
 export function layout(cfg: AgentConfig): Layout {
   const creds = new Map(cfg.credentials.map((c) => [c.id, c]));
   const columns: Record<Column, Omit<Box, "x" | "y">[]> = {
-    agent: [{ id: cfg.agent.id, label: cfg.agent.label, detail: "agent", column: "agent" }],
+    agent: cfg.agents.map((a) => ({ id: a.id, label: a.label, detail: "agent", column: "agent" as const })),
     server: cfg.servers.map((s) => {
       const c = s.credential ? creds.get(s.credential) : undefined;
       return {
@@ -71,7 +71,7 @@ export function layout(cfg: AgentConfig): Layout {
   });
 
   const links: Array<[string, string]> = [
-    ...cfg.servers.map((s): [string, string] => [cfg.agent.id, s.id]),
+    ...cfg.agents.flatMap((a) => a.servers.map((s): [string, string] => [a.id, s])),
     ...cfg.tools.map((t): [string, string] => [t.server, t.id]),
   ];
 

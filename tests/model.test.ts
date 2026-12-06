@@ -70,3 +70,21 @@ test("labels may contain markup characters; they are data, escaped by the page",
   cfg.tools[0].label = '<script>alert("x")</script>';
   assert.equal(validateConfig(cfg).tools[0].label, '<script>alert("x")</script>');
 });
+
+test("the v0.1 single-agent shorthand still loads, connected to every server", () => {
+  const cfg = base();
+  const [agent] = cfg.agents;
+  delete cfg.agents;
+  cfg.agent = { id: agent.id, label: agent.label };
+  assert.deepEqual(validateConfig(cfg).agents, [{ id: "inbox_assistant", label: "Inbox assistant", servers: ["mail_server", "crm_server"] }]);
+});
+
+test("agents are checked", () => {
+  rejects((c) => (c.agent = { id: "x", label: "x" }), /not both/);
+  rejects((c) => delete c.agents, /"agents" must be a list/);
+  rejects((c) => (c.agents = []), /at least one agent/);
+  rejects((c) => c.agents[0].servers.push("nope"), /unknown server "nope"/);
+  rejects((c) => c.agents[0].servers.push("mail_server"), /lists a server twice/);
+  rejects((c) => c.agents[0].servers.pop(), /server "crm_server" is not connected to any agent/);
+  rejects((c) => c.agents.push({ id: "mail_server", label: "x", servers: [] }), /duplicate id "mail_server"/);
+});

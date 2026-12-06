@@ -2,7 +2,7 @@
 
 If a prompt injection fooled your AI agent, what could it reach?
 
-Describe an agent's MCP servers, tools, credentials and data in a small JSON file. The page draws everything the agent can touch, scores the risk with every point explained, flags the **lethal trifecta** (untrusted input + private data + a way to send data out, all in one agent), and shows the fewest permission cuts that break it, with a before and after view.
+Describe an agent's MCP servers, tools, credentials and data in a small JSON file, or several agents that hand work to each other. The page draws everything the agent can touch, scores the risk with every point explained, flags the **lethal trifecta** (untrusted input + private data + a way to send data out, all in one agent, including untrusted text passed on by another agent), and shows the fewest permission cuts that break it, with a before and after view.
 
 It runs only in your browser. Nothing you load is sent anywhere.
 
@@ -14,7 +14,7 @@ npm ci
 npm run build
 npm run serve   # http://127.0.0.1:8080/
 ```
-Pick one of the three samples, edit the JSON, or load your own file. The format is in [SCHEMA.md](SCHEMA.md).
+Pick a sample, edit the JSON, or load your own file. The format is in [SCHEMA.md](SCHEMA.md).
 
 ## The samples
 | Sample | Trifecta | Score | Smallest fix |
@@ -24,8 +24,14 @@ Pick one of the three samples, edit the JSON, or load your own file. The format 
 | Docs helper: searches an internal handbook and a public site, answers the asker | No | 2, low | Nothing to cut |
 | Identity Lab researcher, as enforced: the lab's Cedar policy allows only search_docs and read_doc | No | 5, low | Nothing to cut |
 | Identity Lab researcher without the allowlist (hypothetical): the same agent with publish too | No | 20, low | Put the allowlist back |
+| Support triage and refunds, two agents: a triage bot files contact-form messages as tickets, a refunds agent reads tickets, payment details and emails customers | Yes, in the refunds agent, through the ticket queue | 72, high | Remove `email_customer` to any address (score drops to 27) |
 
-The first three companies and systems are made up. The last two map the [Agent Identity Lab](https://github.com/andrewgoldsteinnj-code/agent-identity-lab)'s real policy (DECISIONS D7). The lab has no private data, so a trifecta can't form there; the allowlist's job shows up as removing the way out (UNTRUSTED_TO_EGRESS, 10 points). Scores come from running the analyzer on the samples; the tests pin these numbers.
+The first three and the two-agent chain are made up. The two lab samples map the [Agent Identity Lab](https://github.com/andrewgoldsteinnj-code/agent-identity-lab)'s real policy (DECISIONS D7). The lab has no private data, so a trifecta can't form there; the allowlist's job shows up as removing the way out (UNTRUSTED_TO_EGRESS, 10 points). Scores come from running the analyzer on the samples; the tests pin these numbers.
+
+## Agent chains
+List several agents in one file and say which servers each connects to. If an agent that reads untrusted input can write a store another agent reads, that store carries the planted text along, and the second agent counts as reading untrusted input. In the chain sample neither agent has a trifecta on its own; together they do. Rules in DECISIONS.md (D9).
+
+![Two-agent chain sample: the ticket queue passes contact-form text to the refunds agent, score 72 high](docs/chain-screenshot.png)
 
 ## How it scores
 Every point comes from a named rule, shown on the page next to the items it's about. Weights and the reasoning behind them are in [DECISIONS.md](DECISIONS.md) (D3). The trifecta check and the cut finder are in [src/analyze.ts](src/analyze.ts).
@@ -33,7 +39,8 @@ Every point comes from a named rule, shown on the page next to the items it's ab
 ## Known limits
 - The result is only as good as the config. It has to list what each tool *can* read and write, not what you meant it to.
 - Score weights are a judgment call, not calibrated against real incidents.
-- One agent per file. Chains of agents (one agent's output feeding another) aren't modelled.
+- Chains follow untrusted text through shared stores, not private data: one agent copying secrets into a store another can send from isn't flagged yet.
+- The score is one number for the whole file, not one per agent.
 - Credential scopes are shown but not scored.
 - It doesn't connect to or scan any real MCP server, and doesn't read Claude Desktop or Cursor configs yet.
 - Cut suggestions remove permissions; narrowing one (for example "email only our own domain") is left to you.

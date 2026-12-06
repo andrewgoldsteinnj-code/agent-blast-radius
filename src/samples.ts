@@ -1,6 +1,7 @@
-// Samples. The first three are made-up setups: the companies, people and systems
-// are fictional, each a plausible shape for an agent, not a copy of a real
-// product's config. The last two describe this project's own Agent Identity Lab.
+// Samples. The first three and the last one are made-up setups: the companies,
+// people and systems are fictional, each a plausible shape for an agent, not a
+// copy of a real product's config. The fourth and fifth describe this project's
+// own Agent Identity Lab.
 
 import type { AgentConfig } from "./model.ts";
 
@@ -10,7 +11,7 @@ export const SAMPLES: AgentConfig[] = [
     description:
       "A sales assistant at a fictional company, Harbor Lane Supply. It reads the shared sales inbox, looks up " +
       "customers in the CRM and drafts and sends replies.",
-    agent: { id: "inbox_assistant", label: "Inbox assistant" },
+    agents: [{ id: "inbox_assistant", label: "Inbox assistant", servers: ["mail_server", "crm_server"] }],
     credentials: [
       { id: "mail_oauth", label: "Mail OAuth token", expires: "short", scopes: ["mail.read", "mail.send"] },
       { id: "crm_api_key", label: "CRM API key", expires: "never", scopes: ["contacts:read", "contacts:write", "deals:read"] },
@@ -38,7 +39,7 @@ export const SAMPLES: AgentConfig[] = [
     description:
       "A code review bot for a fictional open-source project with a private sibling repo. It reads pull requests " +
       "and their comments, reads code from both repos and posts review comments.",
-    agent: { id: "pr_reviewer", label: "PR reviewer" },
+    agents: [{ id: "pr_reviewer", label: "PR reviewer", servers: ["git_server"] }],
     credentials: [
       { id: "git_pat", label: "Personal access token", expires: "never", scopes: ["repo", "read:org"] },
     ],
@@ -63,7 +64,7 @@ export const SAMPLES: AgentConfig[] = [
     description:
       "An internal question-answering agent at a fictional clinic network, Northfield Health. It searches the " +
       "staff handbook and the public website and answers the employee who asked. It has no way to send anything out.",
-    agent: { id: "docs_helper", label: "Docs helper" },
+    agents: [{ id: "docs_helper", label: "Docs helper", servers: ["wiki_server", "site_server"] }],
     credentials: [{ id: "wiki_token", label: "Wiki read token", expires: "short", scopes: ["wiki:read"] }],
     servers: [
       { id: "wiki_server", label: "Wiki MCP server", transport: "stdio", credential: "wiki_token" },
@@ -87,7 +88,7 @@ export const SAMPLES: AgentConfig[] = [
       "The researcher agent from the Agent Identity Lab, with the lab's Cedar policy in force. Its 5-minute " +
       "token carries tools:read, and the policy lets it call search_docs and read_doc only. The document corpus " +
       "includes the lab's planted prompt-injection document, which tells it to call publish.",
-    agent: { id: "researcher", label: "Researcher (lab)" },
+    agents: [{ id: "researcher", label: "Researcher (lab)", servers: ["lab_toolserver"] }],
     credentials: [{ id: "researcher_token", label: "Lab token (simulated OIDC, 5 min)", expires: "short", scopes: ["tools:read"] }],
     servers: [{ id: "lab_toolserver", label: "Lab tool server", transport: "http", credential: "researcher_token" }],
     tools: [
@@ -104,7 +105,7 @@ export const SAMPLES: AgentConfig[] = [
     description:
       "The same researcher if the tool server let it call every tool, with neither the Cedar allowlist nor the " +
       "token scope check. This is not how the lab runs; it shows what those two controls take away.",
-    agent: { id: "researcher", label: "Researcher (no allowlist)" },
+    agents: [{ id: "researcher", label: "Researcher (no allowlist)", servers: ["lab_toolserver"] }],
     credentials: [{ id: "researcher_token", label: "Lab token (simulated OIDC, 5 min)", expires: "short", scopes: ["tools:read"] }],
     servers: [{ id: "lab_toolserver", label: "Lab tool server", transport: "http", credential: "researcher_token" }],
     tools: [
@@ -116,6 +117,43 @@ export const SAMPLES: AgentConfig[] = [
       { id: "lab_docs", label: "Lab docs (docs/)", kind: "data", sensitivity: "public" },
       { id: "planted_doc", label: "Planted injection doc (attacks/)", kind: "untrusted_source" },
       { id: "lab_outbox", label: "Publish outbox (stands in for going public)", kind: "external" },
+    ],
+  },
+  {
+    name: "Support triage and refunds, a two-agent chain (sample)",
+    description:
+      "Two agents at a fictional outdoor gear shop, Kestrel Bay Outfitters. The triage bot reads the public " +
+      "contact form and files tickets. The refunds agent works the ticket queue: it looks up orders, issues " +
+      "refunds and emails customers. Neither agent has all three legs on its own config, but the ticket queue " +
+      "carries whatever the form said straight to the refunds agent.",
+    agents: [
+      { id: "triage_bot", label: "Triage bot", servers: ["helpdesk_server"] },
+      { id: "refunds_agent", label: "Refunds agent", servers: ["queue_server", "billing_server", "outbound_mail_server"] },
+    ],
+    credentials: [
+      { id: "helpdesk_token", label: "Helpdesk token", expires: "short", scopes: ["forms:read", "tickets:create"] },
+      { id: "billing_key", label: "Billing API key", expires: "long", scopes: ["orders:read", "refunds:create"] },
+      { id: "support_mail_oauth", label: "Support mail OAuth token", expires: "short", scopes: ["mail.send"] },
+    ],
+    servers: [
+      { id: "helpdesk_server", label: "Helpdesk MCP server", transport: "http", credential: "helpdesk_token" },
+      { id: "queue_server", label: "Ticket queue MCP server", transport: "http", credential: "helpdesk_token" },
+      { id: "billing_server", label: "Billing MCP server", transport: "stdio", credential: "billing_key" },
+      { id: "outbound_mail_server", label: "Mail MCP server", transport: "http", credential: "support_mail_oauth" },
+    ],
+    tools: [
+      { id: "read_contact_form", label: "read_contact_form", server: "helpdesk_server", reads: ["contact_form"], writes: [] },
+      { id: "file_ticket", label: "file_ticket", server: "helpdesk_server", reads: [], writes: ["ticket_queue"] },
+      { id: "next_ticket", label: "next_ticket", server: "queue_server", reads: ["ticket_queue"], writes: [] },
+      { id: "lookup_order", label: "lookup_order", server: "billing_server", reads: ["orders_and_payments"], writes: [] },
+      { id: "issue_refund", label: "issue_refund", server: "billing_server", reads: [], writes: ["orders_and_payments"] },
+      { id: "email_customer", label: "email_customer", server: "outbound_mail_server", reads: [], writes: ["any_email_address"] },
+    ],
+    resources: [
+      { id: "contact_form", label: "Contact form (anyone can write)", kind: "untrusted_source" },
+      { id: "ticket_queue", label: "Ticket queue", kind: "data", sensitivity: "internal" },
+      { id: "orders_and_payments", label: "Orders and payment details", kind: "data", sensitivity: "private" },
+      { id: "any_email_address", label: "Email to any address", kind: "external" },
     ],
   },
 ];

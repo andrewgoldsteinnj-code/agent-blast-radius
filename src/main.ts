@@ -1,7 +1,7 @@
 // Page wiring. Runs entirely in the browser: no fetch, no storage, no
 // third-party code. The page's Content-Security-Policy also blocks network calls.
 
-import { analyze, applyCut, LEG_LABEL, type Analysis, type CutOption } from "./analyze.ts";
+import { analyze, applyCut, LEG_LABEL, type Analysis, type CutOption, type Leg } from "./analyze.ts";
 import { ConfigError, MAX_INPUT_BYTES, parseConfig, type AgentConfig } from "./model.ts";
 import { renderGraph } from "./render.ts";
 import { SAMPLES } from "./samples.ts";
@@ -53,10 +53,49 @@ function findingsList(a: Analysis): HTMLElement {
   return table;
 }
 
+const LEG_COLUMNS: Array<[Leg, string]> = [
+  ["untrusted_input", "Untrusted input"],
+  ["private_data", "Private data"],
+  ["egress", "Way out"],
+];
+
+/** One row per agent: which legs it has, and which stores pass it untrusted text. Shown when there are several agents. */
+function agentTable(cfg: AgentConfig, a: Analysis): HTMLElement {
+  const label = (id: string) => cfg.resources.find((r) => r.id === id)?.label ?? id;
+  const table = h("table", "", "findings agents");
+  const head = h("tr");
+  head.append(h("th", "Agent"), ...LEG_COLUMNS.map(([, title]) => h("th", title)), h("th", "Trifecta"));
+  table.append(head);
+  for (const ag of a.agents) {
+    const row = h("tr", "", ag.trifecta ? "trifecta-row" : "");
+    row.append(h("td", cfg.agents.find((x) => x.id === ag.agent)?.label ?? ag.agent));
+    for (const [leg] of LEG_COLUMNS) {
+      const n = ag.legs[leg].length;
+      const cell = h("td", n === 0 ? "no" : `yes (${n})`, n === 0 ? "" : "yes");
+      if (leg === "untrusted_input" && ag.taintedReads.length > 0) {
+        cell.append(h("div", `passed on through ${ag.taintedReads.map(label).join(", ")}`, "subjects"));
+      }
+      row.append(cell);
+    }
+    row.append(h("td", ag.trifecta ? "yes" : "no", ag.trifecta ? "yes" : ""));
+    table.append(row);
+  }
+  return table;
+}
+
 function cutDescription(cfg: AgentConfig, cut: CutOption): string {
   const label = (id: string) => cfg.tools.find((t) => t.id === id)?.label ?? cfg.resources.find((r) => r.id === id)?.label ?? id;
   const parts = cut.edges.map((e) => `${label(e.tool)} ${e.mode === "read" ? "reading" : "writing"} ${label(e.resource)}`);
   return `Remove ${LEG_LABEL[cut.leg]}: ${parts.join("; ")}`;
+}
+
+function verdictText(cfg: AgentConfig, a: Analysis): string {
+  if (!a.trifecta) return "No lethal trifecta.";
+  if (cfg.agents.length === 1) return "Lethal trifecta found: untrusted input, private data and a way out, all in one agent.";
+  const names = a.agents.filter((x) => x.trifecta).map((x) => cfg.agents.find((y) => y.id === x.agent)?.label ?? x.agent);
+  const chained = a.agents.some((x) => x.trifecta && x.taintedReads.length > 0);
+  return `Lethal trifecta found in ${names.join(", ")}` +
+    (chained ? ": part of its untrusted input is passed on by another agent through a shared store." : ".");
 }
 
 function show(cfg: AgentConfig): void {
@@ -69,21 +108,22 @@ function show(cfg: AgentConfig): void {
   verdict.append(
     h("h2", cfg.name),
     h("p", cfg.description),
-    h("p", before.trifecta
-      ? "Lethal trifecta found: untrusted input, private data and a way out, all in one agent."
-      : "No lethal trifecta.", before.trifecta ? "flag bad" : "flag ok"),
+    h("p", verdictText(cfg, before), before.trifecta ? "flag bad" : "flag ok"),
   );
   top.append(verdict);
   results.append(top);
 
-  results.append(h("h3", "What this agent can reach"), legend(), renderGraph(cfg, before));
+  const several = cfg.agents.length > 1;
+  if (several) results.append(h("h3", "Each agent's legs"), agentTable(cfg, before));
+  results.append(h("h3", several ? "What these agents can reach" : "What this agent can reach"), legend(), renderGraph(cfg, before));
   results.append(h("h3", "Where the score comes from"), findingsList(before));
 
   if (before.cuts.length === 0) return;
 
   results.append(
     h("h3", "Smallest cuts that break the trifecta"),
-    h("p", "Each option removes one leg of the trifecta. They are listed by how few permissions they take away. " +
+    h("p", "Each option removes one leg of the trifecta from every agent that has all three. They are listed by how few " +
+      "permissions they take away. " +
       "Pick one to see the result.", "hint"),
   );
   const options = h("div", "", "cuts");
@@ -115,6 +155,7 @@ function legend(): HTMLElement {
     ["leg-egress", "sends data out"],
     ["plain", "other read or write"],
     ["removed", "removed by the chosen cut"],
+    ["tainted", "store that passes untrusted text between agents"],
   ];
   for (const [cls, label] of items) {
     const item = h("span", "", "legend-item");
