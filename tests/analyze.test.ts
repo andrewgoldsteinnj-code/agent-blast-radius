@@ -10,7 +10,7 @@ function trifectaConfig(): AgentConfig {
   return {
     name: "t",
     description: "t",
-    agent: { id: "a", label: "a" },
+    agents: [{ id: "a", label: "a", servers: ["s"] }],
     credentials: [],
     servers: [{ id: "s", label: "s", transport: "stdio" }],
     tools: [
@@ -160,7 +160,7 @@ test("reachable lists only resources some tool touches", () => {
 test("sample results", () => {
   const results = SAMPLES.map((s) => {
     const a = analyze(s);
-    return [s.agent.id, a.trifecta, a.score, a.band, a.cuts[0]?.leg ?? null];
+    return [s.agents[0].id, a.trifecta, a.score, a.band, a.cuts[0]?.leg ?? null];
   });
   assert.deepEqual(results, [
     ["inbox_assistant", true, 75, "critical", "egress"],
@@ -168,6 +168,7 @@ test("sample results", () => {
     ["docs_helper", false, 2, "low", null],
     ["researcher", false, 5, "low", null],
     ["researcher", false, 20, "low", null],
+    ["triage_bot", true, 72, "high", "egress"],
   ]);
 });
 
@@ -179,4 +180,130 @@ test("Identity Lab samples: the allowlist is what removes the way out", () => {
   assert.deepEqual(enforced.legs.egress, []);
   assert.ok(open.findings.some((f) => f.rule === "UNTRUSTED_TO_EGRESS"));
   assert.deepEqual(SAMPLES[3].tools.map((t) => t.id), ["search_docs", "read_doc"]);
+});
+
+/**
+ * Two agents on separate servers. "reader" reads the untrusted source and can
+ * write a shared store; "worker" reads that store, private data, and can send out.
+ */
+function chainConfig(): AgentConfig {
+  return {
+    name: "chain",
+    description: "chain",
+    agents: [
+      { id: "reader", label: "reader", servers: ["s1"] },
+      { id: "worker", label: "worker", servers: ["s2"] },
+    ],
+    credentials: [],
+    servers: [
+      { id: "s1", label: "s1", transport: "stdio" },
+      { id: "s2", label: "s2", transport: "stdio" },
+    ],
+    tools: [
+      { id: "read_mail", label: "read_mail", server: "s1", reads: ["mail"], writes: [] },
+      { id: "file_note", label: "file_note", server: "s1", reads: [], writes: ["notes"] },
+      { id: "read_notes", label: "read_notes", server: "s2", reads: ["notes"], writes: [] },
+      { id: "read_db", label: "read_db", server: "s2", reads: ["db"], writes: [] },
+      { id: "send", label: "send", server: "s2", reads: [], writes: ["out"] },
+    ],
+    resources: [
+      { id: "mail", label: "mail", kind: "untrusted_source" },
+      { id: "notes", label: "notes", kind: "data", sensitivity: "internal" },
+      { id: "db", label: "db", kind: "data", sensitivity: "private" },
+      { id: "out", label: "out", kind: "external" },
+    ],
+  };
+}
+
+test("untrusted text passed through a shared store completes the trifecta in the second agent", () => {
+  const a = analyze(chainConfig());
+  assert.equal(a.trifecta, true);
+  assert.deepEqual(a.agents.map((x) => [x.agent, x.trifecta, x.taintedReads]), [
+    ["reader", false, []],
+    ["worker", true, ["notes"]],
+  ]);
+  assert.deepEqual(a.tainted, ["notes"]);
+  assert.deepEqual(a.findings.find((f) => f.rule === "CHAINED_INPUT")!.subjects, ["notes"]);
+  assert.deepEqual(a.agents[1].legs.untrusted_input, [{ tool: "read_notes", resource: "notes", mode: "read" }]);
+});
+
+test("a shared store is not tainted when the agent writing it never sees untrusted input", () => {
+  const cfg = chainConfig();
+  cfg.tools = cfg.tools.filter((t) => t.id !== "read_mail");
+  const a = analyze(cfg);
+  assert.equal(a.trifecta, false);
+  assert.deepEqual(a.tainted, []);
+  assert.ok(!a.findings.some((f) => f.rule === "CHAINED_INPUT"));
+});
+
+test("legs split across agents with nothing shared are not a trifecta", () => {
+  const cfg = chainConfig();
+  cfg.tools = cfg.tools.filter((t) => t.id !== "read_notes");
+  cfg.tools.find((t) => t.id === "read_mail")!.reads.push("db"); // reader: untrusted + private, no way out
+  const a = analyze(cfg);
+  assert.equal(a.trifecta, false);
+  assert.deepEqual(a.agents.map((x) => x.trifecta), [false, false]);
+});
+
+test("one agent writing a store it reads itself is not a chain", () => {
+  const cfg = trifectaConfig();
+  cfg.resources.push({ id: "scratch", label: "scratch", kind: "data", sensitivity: "internal" });
+  cfg.tools.push({ id: "scratch_rw", label: "scratch_rw", server: "s", reads: ["scratch"], writes: ["scratch"] });
+  const a = analyze(cfg);
+  assert.deepEqual(a.tainted, []);
+  assert.ok(!a.findings.some((f) => f.rule === "CHAINED_INPUT"));
+});
+
+test("chains of any length are followed", () => {
+  const cfg = chainConfig();
+  // reader -> notes -> middle -> handoff -> worker
+  cfg.agents.splice(1, 0, { id: "middle", label: "middle", servers: ["s3"] });
+  cfg.servers.push({ id: "s3", label: "s3", transport: "stdio" });
+  cfg.resources.push({ id: "handoff", label: "handoff", kind: "data", sensitivity: "internal" });
+  cfg.tools.push({ id: "relay", label: "relay", server: "s3", reads: ["notes"], writes: ["handoff"] });
+  cfg.tools.find((t) => t.id === "read_notes")!.reads = ["handoff"];
+  const a = analyze(cfg);
+  assert.deepEqual(a.agents.map((x) => [x.agent, x.trifecta, x.taintedReads]), [
+    ["reader", false, []],
+    ["middle", false, ["notes"]],
+    ["worker", true, ["handoff"]],
+  ]);
+  assert.deepEqual(a.tainted.sort(), ["handoff", "notes"]);
+});
+
+test("a server shared by two agents gives both of them its tools", () => {
+  const cfg = chainConfig();
+  cfg.agents[0].servers.push("s2"); // reader now also reaches read_db and send
+  const a = analyze(cfg);
+  assert.equal(a.agents[0].trifecta, true);
+  assert.deepEqual(a.findings.find((f) => f.rule === "TRIFECTA")!.message.includes("reader, worker"), true);
+});
+
+test("with several agents in a trifecta, each cut removes that leg from all of them", () => {
+  const cfg = chainConfig();
+  cfg.agents[0].servers.push("s2");
+  const before = analyze(cfg);
+  const input = before.cuts.find((c) => c.leg === "untrusted_input")!;
+  assert.deepEqual(input.edges.map((e) => e.tool).sort(), ["read_mail", "read_notes"]);
+  for (const cut of before.cuts) {
+    const after = analyze(applyCut(cfg, cut.edges));
+    assert.equal(after.trifecta, false, cut.leg);
+  }
+});
+
+test("the chain sample: neither agent alone has a trifecta, the chain does", () => {
+  const chain = SAMPLES.find((s) => s.agents.length > 1)!;
+  for (const agent of chain.agents) {
+    // Each agent on its own, with the shared queue as plain internal data.
+    const alone: AgentConfig = {
+      ...chain,
+      agents: [agent],
+      servers: chain.servers.filter((s) => agent.servers.includes(s.id)),
+      tools: chain.tools.filter((t) => agent.servers.includes(t.server)),
+    };
+    assert.equal(analyze(alone).trifecta, false, agent.id);
+  }
+  const a = analyze(chain);
+  assert.deepEqual(a.agents.filter((x) => x.trifecta).map((x) => x.agent), ["refunds_agent"]);
+  assert.deepEqual(a.tainted, ["ticket_queue"]);
 });

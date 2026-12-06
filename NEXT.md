@@ -7,7 +7,9 @@ None of these are in v0.1 scope unless Andrew moves them in.
 - **Importers** that pre-fill the format from a Claude Desktop or Cursor MCP config (server names and commands), leaving reads and writes for the person to fill in.
 - **Score credential scopes**: flag broad scopes (for example a token with `repo` used only to read one repo).
 - **Narrowing suggestions**, not only removals: "limit send_email to your own domain" turns an external resource into an internal one.
-- **Several agents in one file**, and the paths between them (one agent's output is another's untrusted input).
+- **Follow private data through chains**, not only untrusted text: one agent copies private data into a store that another agent, with a way out, can read (D9).
+- **Upstream cuts for chains**: offer "stop the first agent writing the shared store" as a cut, next to the per-leg options (D9).
+- **Model the Identity Lab's researcher and writer together** as one chain sample, once the lab's handoff between them is settled.
 - **Export** the graph as SVG or PNG for a write-up.
 - **Type-check the tests**: needs `@types/node` as a dev package (Andrew's OK first). Today Node strips the tests' types without checking them; `src/` is fully checked.
 - **Main branch ruleset** when the repo goes public, as in the Identity Lab.

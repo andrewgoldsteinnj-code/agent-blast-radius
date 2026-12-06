@@ -1,5 +1,6 @@
-// The config format: one agent, the MCP servers it connects to, their tools,
-// the credentials those tools use, and the resources the tools can touch.
+// The config format: one or more agents, the MCP servers they connect to,
+// their tools, the credentials those tools use, and the resources the tools
+// can touch. Agents that share a resource form a chain (DECISIONS.md D9).
 // SCHEMA.md documents it for people writing configs by hand.
 
 export type Sensitivity = "public" | "internal" | "private";
@@ -42,10 +43,17 @@ export interface Tool {
   writes: string[];
 }
 
+export interface Agent {
+  id: string;
+  label: string;
+  /** Ids of the MCP servers this agent connects to. A server can serve several agents. */
+  servers: string[];
+}
+
 export interface AgentConfig {
   name: string;
   description: string;
-  agent: { id: string; label: string };
+  agents: Agent[];
   servers: Server[];
   tools: Tool[];
   credentials: Credential[];
@@ -131,12 +139,11 @@ export function parseConfig(text: string): AgentConfig {
 
 export function validateConfig(raw: unknown): AgentConfig {
   if (!isObject(raw)) throw new ConfigError("config must be a JSON object");
-  if (!isObject(raw.agent)) throw new ConfigError('config: "agent" must be an object');
 
   const cfg: AgentConfig = {
     name: str(raw, "name", "config"),
     description: str(raw, "description", "config", 600),
-    agent: { id: id(raw.agent, "id", "agent"), label: str(raw.agent, "label", "agent") },
+    agents: [],
     resources: objects(raw, "resources").map((r, i) => {
       const where = `resources[${i}]`;
       const kind = oneOf(r, "kind", ["data", "untrusted_source", "external"] as const, where);
@@ -182,9 +189,26 @@ export function validateConfig(raw: unknown): AgentConfig {
     }),
   };
 
+  // "agents" lists each agent and its servers. The v0.1 shorthand "agent" (one
+  // agent, connected to every server) still loads, so older files keep working.
+  if (raw.agents !== undefined && raw.agent !== undefined) {
+    throw new ConfigError('config: use "agents" or "agent", not both');
+  }
+  if (raw.agents !== undefined) {
+    cfg.agents = objects(raw, "agents").map((a, i) => {
+      const where = `agents[${i}]`;
+      return { id: id(a, "id", where), label: str(a, "label", where), servers: idList(a, "servers", where) };
+    });
+    if (cfg.agents.length === 0) throw new ConfigError('config: "agents" must list at least one agent');
+  } else if (isObject(raw.agent)) {
+    cfg.agents = [{ id: id(raw.agent, "id", "agent"), label: str(raw.agent, "label", "agent"), servers: cfg.servers.map((s) => s.id) }];
+  } else {
+    throw new ConfigError('config: "agents" must be a list of agents');
+  }
+
   // Ids are unique across every kind, so the graph can key nodes by id alone.
-  const seen = new Set<string>([cfg.agent.id]);
-  for (const item of [...cfg.resources, ...cfg.credentials, ...cfg.servers, ...cfg.tools]) {
+  const seen = new Set<string>();
+  for (const item of [...cfg.agents, ...cfg.resources, ...cfg.credentials, ...cfg.servers, ...cfg.tools]) {
     if (seen.has(item.id)) throw new ConfigError(`duplicate id "${item.id}"`);
     seen.add(item.id);
   }
@@ -196,6 +220,17 @@ export function validateConfig(raw: unknown): AgentConfig {
     if (s.credential !== undefined && !credentials.has(s.credential)) {
       throw new ConfigError(`server "${s.id}" uses unknown credential "${s.credential}"`);
     }
+  }
+  const connected = new Set<string>();
+  for (const a of cfg.agents) {
+    for (const s of a.servers) {
+      if (!servers.has(s)) throw new ConfigError(`agent "${a.id}" connects to unknown server "${s}"`);
+      connected.add(s);
+    }
+    if (new Set(a.servers).size !== a.servers.length) throw new ConfigError(`agent "${a.id}" lists a server twice`);
+  }
+  for (const s of cfg.servers) {
+    if (!connected.has(s.id)) throw new ConfigError(`server "${s.id}" is not connected to any agent`);
   }
   for (const t of cfg.tools) {
     if (!servers.has(t.server)) throw new ConfigError(`tool "${t.id}" is on unknown server "${t.server}"`);

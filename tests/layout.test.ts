@@ -7,7 +7,7 @@ import { SAMPLES } from "../src/samples.ts";
 test("every agent, server, tool and resource gets exactly one box", () => {
   for (const s of SAMPLES) {
     const l = layout(s);
-    const ids = [s.agent.id, ...s.servers.map((x) => x.id), ...s.tools.map((x) => x.id), ...s.resources.map((x) => x.id)];
+    const ids = [...s.agents.map((x) => x.id), ...s.servers.map((x) => x.id), ...s.tools.map((x) => x.id), ...s.resources.map((x) => x.id)];
     assert.deepEqual([...l.boxes.keys()].sort(), ids.sort());
   }
 });
@@ -40,4 +40,12 @@ test("links connect the agent to its servers and each server to its tools", () =
 test("a server box names its credential and how long it lives", () => {
   const box = layout(SAMPLES[0]).boxes.get("crm_server")!;
   assert.equal(box.detail, "CRM API key (never expires)");
+});
+
+test("each agent links only to its own servers", () => {
+  const s = SAMPLES.find((x) => x.agents.length > 1)!;
+  const l = layout(s);
+  const agentLinks = l.links.filter(([a]) => s.agents.some((x) => x.id === a));
+  assert.deepEqual(agentLinks, s.agents.flatMap((a) => a.servers.map((srv) => [a.id, srv])));
+  assert.ok(!agentLinks.some(([a, b]) => a === "triage_bot" && b === "billing_server"));
 });

@@ -17,5 +17,11 @@ Describe one AI agent's MCP servers, tools, credentials and data in a JSON file.
 ## v0.2
 - [x] The Identity Lab's researcher as samples (lab plan item 1C1): as enforced, and a labelled hypothetical without the allowlist.
 
+## v0.3: agent chains
+- [x] Several agents in one file (`agents`), each listing its servers. The v0.1 `agent` shorthand still loads.
+- [x] Untrusted text followed through shared data stores: a store an exposed agent can write is untrusted input for any other agent that reads it, for chains of any length.
+- [x] Trifecta checked per agent; cuts remove a leg from every agent that has all three.
+- [x] Page: a per-agent legs table, chain stores marked on the graph, and a fictional two-agent chain sample.
+
 ## Out of scope
 Anything not listed above. New ideas go in NEXT.md.
