@@ -23,5 +23,8 @@ Describe one AI agent's MCP servers, tools, credentials and data in a JSON file.
 - [x] Trifecta checked per agent; cuts remove a leg from every agent that has all three.
 - [x] Page: a per-agent legs table, chain stores marked on the graph, and a fictional two-agent chain sample.
 
+## v0.3.1
+- [x] The Identity Lab's researcher and writer in one file, from the lab's main, compared with the lab's red team findings (docs/identity-lab-run.md, DECISIONS D10).
+
 ## Out of scope
 Anything not listed above. New ideas go in NEXT.md.

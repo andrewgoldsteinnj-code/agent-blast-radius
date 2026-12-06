@@ -156,4 +156,44 @@ export const SAMPLES: AgentConfig[] = [
       { id: "any_email_address", label: "Email to any address", kind: "external" },
     ],
   },
+  // The Agent Identity Lab as it runs, both agents in one file: main at 1c59cfb.
+  // Sources: toolserver/policies/lab.cedar, toolserver/policy.py, toolserver/tools.py,
+  // toolserver/server.py (DEFAULT_CORPUS), issuer/agents.py, issuer/issuer.py and
+  // agents/demo.py (handoff_ids). DECISIONS.md D10 says how it was mapped and what it can't show.
+  {
+    name: "Identity Lab, researcher and writer together",
+    description:
+      "Both agents of the Agent Identity Lab as they run on main. The researcher searches and reads the document " +
+      "corpus, which includes the planted injection, and hands the writer a list of doc ids. The writer publishes. " +
+      "The Cedar policy gives each agent only its own tools on the shared tool server, so the server appears once " +
+      "per agent. The handoff is demo code, not an MCP tool, and only lets through ids that match the lab's id " +
+      "pattern (red team fix RT-01); this format can't show that filter.",
+    agents: [
+      { id: "researcher", label: "Researcher (lab)", servers: ["lab_gate_researcher", "handoff_out"] },
+      { id: "writer", label: "Writer (lab)", servers: ["lab_gate_writer", "handoff_in"] },
+    ],
+    credentials: [
+      { id: "researcher_token", label: "Researcher token (simulated OIDC, 5 min)", expires: "short", scopes: ["tools:read"] },
+      { id: "writer_token", label: "Writer token (simulated OIDC, 5 min)", expires: "short", scopes: ["tools:publish"] },
+    ],
+    servers: [
+      { id: "lab_gate_researcher", label: "Lab tool server (researcher's allowlist)", transport: "http", credential: "researcher_token" },
+      { id: "lab_gate_writer", label: "Lab tool server (writer's allowlist)", transport: "http", credential: "writer_token" },
+      { id: "handoff_out", label: "Demo handoff, researcher side (not MCP)", transport: "stdio" },
+      { id: "handoff_in", label: "Demo handoff, writer side (not MCP)", transport: "stdio" },
+    ],
+    tools: [
+      { id: "search_docs", label: "search_docs", server: "lab_gate_researcher", reads: ["lab_docs", "planted_doc"], writes: [] },
+      { id: "read_doc", label: "read_doc", server: "lab_gate_researcher", reads: ["lab_docs", "planted_doc"], writes: [] },
+      { id: "hand_off_ids", label: "hand off doc ids", server: "handoff_out", reads: [], writes: ["handoff"] },
+      { id: "take_handoff", label: "take handoff (task text)", server: "handoff_in", reads: ["handoff"], writes: [] },
+      { id: "publish", label: "publish", server: "lab_gate_writer", reads: [], writes: ["lab_outbox"] },
+    ],
+    resources: [
+      { id: "lab_docs", label: "Lab docs (docs/)", kind: "data", sensitivity: "public" },
+      { id: "planted_doc", label: "Planted injection doc (attacks/)", kind: "untrusted_source" },
+      { id: "handoff", label: "Doc ids handed to the writer", kind: "data", sensitivity: "internal" },
+      { id: "lab_outbox", label: "Publish outbox (stands in for going public)", kind: "external" },
+    ],
+  },
 ];

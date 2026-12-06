@@ -24,9 +24,10 @@ Pick a sample, edit the JSON, or load your own file. The format is in [SCHEMA.md
 | Docs helper: searches an internal handbook and a public site, answers the asker | No | 2, low | Nothing to cut |
 | Identity Lab researcher, as enforced: the lab's Cedar policy allows only search_docs and read_doc | No | 5, low | Nothing to cut |
 | Identity Lab researcher without the allowlist (hypothetical): the same agent with publish too | No | 20, low | Put the allowlist back |
+| Identity Lab, researcher and writer together: the lab as it runs on main, with the doc-id handoff between them | No | 27, medium | Nothing to cut; flags red team finding RT-01's path ([run notes](docs/identity-lab-run.md)) |
 | Support triage and refunds, two agents: a triage bot files contact-form messages as tickets, a refunds agent reads tickets, payment details and emails customers | Yes, in the refunds agent, through the ticket queue | 72, high | Remove `email_customer` to any address (score drops to 27) |
 
-The first three and the two-agent chain are made up. The two lab samples map the [Agent Identity Lab](https://github.com/andrewgoldsteinnj-code/agent-identity-lab)'s real policy (DECISIONS D7). The lab has no private data, so a trifecta can't form there; the allowlist's job shows up as removing the way out (UNTRUSTED_TO_EGRESS, 10 points). Scores come from running the analyzer on the samples; the tests pin these numbers.
+The first three and the two-agent chain are made up. The three lab samples map the [Agent Identity Lab](https://github.com/andrewgoldsteinnj-code/agent-identity-lab)'s real policy (DECISIONS D7, D10). The lab has no private data, so a trifecta can't form there; the allowlist's job shows up as removing the way out (UNTRUSTED_TO_EGRESS, 10 points). Scores come from running the analyzer on the samples; the tests pin these numbers.
 
 ## Agent chains
 List several agents in one file and say which servers each connects to. If an agent that reads untrusted input can write a store another agent reads, that store carries the planted text along, and the second agent counts as reading untrusted input. In the chain sample neither agent has a trifecta on its own; together they do. Rules in DECISIONS.md (D9).
