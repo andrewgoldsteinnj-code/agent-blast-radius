@@ -23,7 +23,7 @@ A static page. It reads a JSON config the visitor pastes, picks or uploads, anal
 | T5 | Prototype pollution or id confusion (`__proto__`, ids that clash across kinds) | Ids must match a strict pattern; ids are unique across all kinds; lookups use Map and Set. | tests/model.test.ts |
 | T6 | False reassurance: the tool says "low" for a dangerous agent | The page says scores are a judgment call. Findings show their basis. The result is only as good as the config: SCHEMA.md says to list real permissions, not intended use. Known limits in README. | Review |
 | T7 | Tampered CI or workflows | Actions pinned to SHAs, read-only token, CODEOWNERS on .github/ and tests/. | tests/repo-hygiene.test.ts |
-| T8 | Secrets committed | gitleaks on full history in CI; .gitignore covers .env, keys. | CI secret-scan |
+| T8 | Secrets committed | gitleaks on full history in CI; .gitignore covers .env, keys. | CI appsec / secret-scan |
 
 ## Not covered
 - Hosting headers (frame-ancestors, HSTS) depend on the host; GitHub Pages sets its own. `frame-ancestors` can't be set from a meta tag.

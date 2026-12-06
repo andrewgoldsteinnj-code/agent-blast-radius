@@ -15,3 +15,6 @@
 - Analyzer follows untrusted text through shared stores, checks the trifecta per agent, adds CHAINED_INPUT, and cuts across agents (DECISIONS D9).
 - Page: per-agent legs table, chain stores dashed on the graph. New fictional sample: support triage and refunds (72, high; cutting email_customer takes it to 27).
 - 48 tests pass (37 before, plus 11 for chains and the new config checks); `tsc` clean. Headless Chromium: no console errors, chain sample and the old shorthand both render.
+## Dec 6, 2026: shared AppSec pipeline (D8)
+- CI's gitleaks and OSV jobs replaced by one call to appsec-pipeline at 48f21b9, which also adds Semgrep and an SBOM. `scripts/osv_gate.py` removed. A hygiene test checks the pinned call.
+- Dry run of the pipeline on this branch with the real pinned tools (local stand-in for the runner): gitleaks no leaks, OSV no findings in `package-lock.json`, Semgrep 0 findings. Not yet run on GitHub: Actions is blocked by an account billing message.

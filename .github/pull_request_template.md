@@ -9,4 +9,4 @@ Delete this section if none. Otherwise, for each package (SECURITY.md, "Adding a
 - [ ] Maintained: a release or commit in the last 12 months
 - [ ] License is OSI-approved and fine for an MIT repo
 - [ ] Pinned to an exact version in package.json and package-lock.json committed
-- [ ] OSV-Scanner job passes
+- [ ] OSV-Scanner job (`appsec / dependency-scan`) passes

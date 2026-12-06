@@ -15,7 +15,7 @@ The trifecta needs all three legs, so removing every permission in any one leg b
 ## D5: GitHub Pages waits for the repo to go public (Dec 5)
 Pages on a private repo needs a paid plan, like the branch ruleset in the Identity Lab (its D15). Until then, view the page locally with `npm run serve`. A Pages deploy workflow is in NEXT.md.
 
-## D6: osv_gate.py copied from the Identity Lab (Dec 5)
+## D6: osv_gate.py copied from the Identity Lab (Dec 5; superseded by D8)
 The OSV-Scanner output format is the same for npm and pip, so `scripts/osv_gate.py` is copied unchanged. Its unit tests live in the lab repo; CI here runs it on the real lockfile. Python 3 is preinstalled on GitHub's Ubuntu runners.
 
 ## D7: the Identity Lab as two samples (Dec 5, v0.2)
@@ -36,3 +36,5 @@ Rules, all in src/analyze.ts:
 Known gaps (README, NEXT.md): private data copied by one agent into a store another can send from is not followed (only untrusted text is), and "cut the handoff upstream" (remove the first agent's write) isn't offered as an option.
 
 Numbered D9 because the open AppSec adoption PR (#3) adds D8.
+## D8: scans come from the shared appsec-pipeline workflow (Dec 6, asked for by Andrew)
+The `secret-scan` and `dependency-scan` jobs are replaced by one `appsec` job that calls `andrewgoldsteinnj-code/appsec-pipeline/.github/workflows/appsec.yml`, pinned to commit 48f21b9 (its v0.1 merge). gitleaks and the OSV threshold are the same as before; `scripts/osv_gate.py` is removed because the pipeline carries the tested copy. New here: Semgrep with `p/typescript p/javascript p/security-audit` (blocks on ERROR, HIGH, CRITICAL or a failed scan) and a CycloneDX SBOM as a build artifact. Semgrep's default `p/default` pack was tried first and reports Dependabot's missing cooldown as MEDIUM, which doesn't block; the TypeScript packs are closer to what this code is. Needs appsec-pipeline's Actions access set to "Accessible from repositories owned by the user". Limit: a public repo can't call a private repo's workflow, so appsec-pipeline must go public no later than this repo (D5).
