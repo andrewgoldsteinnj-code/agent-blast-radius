@@ -29,3 +29,6 @@
 
 ## 2026-12-07: MCP client config importer (D11)
 - New "import a Claude Desktop or Cursor config (draft)" button on the page, backed by `src/importer.ts`. Names only; no value, argument or URL is copied. 6 new tests (56 pass), `tsc` clean. Checked in headless Chromium: import works, a bad file shows an error, no console errors, the planted token is not in the editor.
+
+## Sample links (Dec 7, 2026)
+- `#sample=N` opens built-in sample N (DECISIONS D12). `sampleFromHash` is in `src/samples.ts` with `tests/samples.test.ts`; checked in headless Chromium (links, bad links, picker updates the hash). 59 tests pass. No Pages workflow added: the repo is private, and the GitHub-owned Pages actions could not be looked up from this session to pin them.

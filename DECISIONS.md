@@ -53,3 +53,6 @@ Kept in sync by hand, like D7. The test checks each agent's tool-server tools ag
 
 ## D11: the importer copies names, never values (2026-12-07)
 `src/importer.ts` turns an MCP client config (`mcpServers` or `servers`) into a draft config. It copies only server names and the names of settings that look like secrets. It never copies commands, arguments, URLs, headers or values, because those can hold secrets, and a test plants a fake token in each place and checks it never reaches the output. Tools come out empty with a note that the score is not meaningful yet, because a client config says which servers an agent uses, not what their tools can read or write. A secret-looking setting becomes a credential with expiry `never` and no scopes, the cautious default, to be edited by hand. No score rule was added.
+
+## D12: sample links use a hash that only picks from the built-in list (Dec 7)
+A link ending `#sample=N` opens built-in sample N, so an article or portfolio page can link straight to one setup. The hash holds a number only: it never carries a config, so a crafted link can't put text into the analyzer, and no storage or network is used (the CSP is unchanged). Anything that is not `#sample=` plus 1 to 999 within range opens the first sample. Picking a sample in the page updates the hash with `history.replaceState`.

@@ -5,7 +5,7 @@ import { analyze, applyCut, LEG_LABEL, type Analysis, type CutOption, type Leg }
 import { importMcpConfig } from "./importer.ts";
 import { ConfigError, MAX_INPUT_BYTES, parseConfig, type AgentConfig } from "./model.ts";
 import { renderGraph } from "./render.ts";
-import { SAMPLES } from "./samples.ts";
+import { SAMPLES, sampleFromHash } from "./samples.ts";
 
 function $<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -189,7 +189,10 @@ SAMPLES.forEach((s, i) => {
   opt.value = String(i);
   picker.append(opt);
 });
-picker.addEventListener("change", () => loadSample(Number(picker.value)));
+picker.addEventListener("change", () => {
+  loadSample(Number(picker.value));
+  history.replaceState(null, "", `#sample=${Number(picker.value) + 1}`);
+});
 $("analyze").addEventListener("click", run);
 fileInput.addEventListener("change", async () => {
   const file = fileInput.files?.[0];
@@ -224,4 +227,6 @@ mcpInput.addEventListener("change", async () => {
     errorBox.textContent = e instanceof ConfigError ? `Can't import this config: ${e.message}` : `Unexpected error: ${String(e)}`;
   }
 });
-loadSample(0);
+const start = sampleFromHash(location.hash, SAMPLES.length);
+picker.value = String(start);
+loadSample(start);

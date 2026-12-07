@@ -197,3 +197,10 @@ export const SAMPLES: AgentConfig[] = [
     ],
   },
 ];
+
+/** A link like page.html#sample=6 opens that sample (1 is the first). Anything else opens the first. The hash only picks from the built-in list; it never carries a config. */
+export function sampleFromHash(hash: string, count: number): number {
+  const m = /^#sample=(\d{1,3})$/.exec(hash);
+  const n = m ? Number(m[1]) : 0;
+  return n >= 1 && n <= count ? n - 1 : 0;
+}
