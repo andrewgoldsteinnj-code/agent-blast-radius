@@ -17,3 +17,4 @@ Read SPEC.md and DECISIONS.md before starting work. Log finished work in PROGRES
 - One issue per session. Stay inside its scope.
 - Type check and tests must pass before finishing (a Stop hook runs `npm run typecheck` and `npm test`).
 - Setup: `npm ci`. View the page: `npm run build && npm run serve`, then open http://127.0.0.1:8080/.
+- Before every push or PR, run `scripts/check.sh` (tests, secret scan, dependency scan, Semgrep, the same checks CI runs) and paste its summary block into the PR description. GitHub Actions may be unavailable, so don't rely on it. `scripts/check.sh --install-hook` runs it on every push.

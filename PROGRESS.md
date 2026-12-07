@@ -23,3 +23,6 @@
 - Mapped the lab's researcher and writer, with the doc-id handoff, from lab main at 2f25ad6 into one file and added it as a sample: 27, medium, no trifecta, UNTRUSTED_TO_EGRESS on the writer through the handoff.
 - Compared with the lab's red team report in docs/identity-lab-run.md: matches RT-01's path and the allowlist result; can't show RT-01's id filter or RT-02 (token issuance). Gaps listed there and in NEXT.md.
 - DECISIONS D10; D8 moved above D9 so the list reads in order. 50 tests pass; `tsc` clean. Page checked in headless Chromium.
+
+## 2026-12-07: local check
+- Added `scripts/check.sh` (copied from appsec-pipeline PR #3) and `.appsec-check.env`: tests, gitleaks, OSV-Scanner and Semgrep run on the developer machine with the same pins and gates as CI. CI is unchanged. Ran it here: all stages PASS (Semgrep through a sandbox-only docker wrapper for the egress proxy CA, not in the repo).
