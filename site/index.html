@@ -27,6 +27,7 @@
       <div class="controls">
         <label>Sample <select id="sample"></select></label>
         <label class="file">Or load a JSON file <input id="file" type="file" accept=".json,application/json"></label>
+        <label class="file">Or import a Claude Desktop or Cursor config (draft) <input id="mcpfile" type="file" accept=".json,application/json"></label>
         <button id="analyze" type="button">Analyze the config below</button>
       </div>
       <details>
@@ -34,6 +35,7 @@
         <textarea id="config" spellcheck="false" aria-label="Agent config as JSON"></textarea>
       </details>
       <div id="error" role="alert"></div>
+      <div id="notice" role="status"></div>
     </section>
     <section id="results" aria-live="polite"></section>
   </main>

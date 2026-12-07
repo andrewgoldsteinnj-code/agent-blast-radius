@@ -94,3 +94,5 @@ textarea { width: 100%; min-height: 320px; font: 12px/1.4 ui-monospace, Menlo, C
 
 footer { padding: 30px 20px; }
 .findings td.yes { color: var(--egress); font-weight: 700; }
+#notice { margin-top: 8px; font-size: 0.95em; }
+#notice:empty { display: none; }
