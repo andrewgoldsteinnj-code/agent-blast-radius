@@ -37,6 +37,18 @@ List several agents in one file and say which servers each connects to. If an ag
 ## How it scores
 Every point comes from a named rule, shown on the page next to the items it's about. Weights and the reasoning behind them are in [DECISIONS.md](DECISIONS.md) (D3). The trifecta check and the cut finder are in [src/analyze.ts](src/analyze.ts).
 
+## Check locally before you push
+
+GitHub Actions can be unavailable, so run the checks on your own machine first. `scripts/check.sh` runs the tests, a gitleaks history scan, OSV-Scanner and Semgrep with the same pins and blocking rules as the shared pipeline ([appsec-pipeline](https://github.com/andrewgoldsteinnj-code/appsec-pipeline)), and prints a PASS or FAIL line per stage. Paste that summary into the PR description.
+
+```
+npm ci --ignore-scripts
+scripts/check.sh                 # all stages
+scripts/check.sh --install-hook  # run it on every git push (skip once with git push --no-verify)
+```
+
+It needs bash, git, curl, python3 and Docker (Semgrep runs in its pinned image). A missing Docker is a FAIL, and `--skip sast` is shown as SKIPPED. Settings are in `.appsec-check.env`. The CI workflow is unchanged. The script is a copy from appsec-pipeline and can fall behind its pins.
+
 ## Known limits
 - The result is only as good as the config. It has to list what each tool *can* read and write, not what you meant it to.
 - Score weights are a judgment call, not calibrated against real incidents.
