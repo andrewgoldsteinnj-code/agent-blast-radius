@@ -50,3 +50,6 @@ Phase 1 of the portfolio plan asks for Blast Radius run on the lab's real config
 Result: 27, medium, no trifecta. UNTRUSTED_TO_EGRESS names take_handoff and publish: planted text can travel through the handoff to the writer, who can publish. That is red team finding RT-01 (Medium in the lab). How the two line up, and what the format can't show, is in docs/identity-lab-run.md.
 
 Kept in sync by hand, like D7. The test checks each agent's tool-server tools against the policy as copied here, not against the lab repo itself.
+
+## D11: the importer copies names, never values (2026-12-07)
+`src/importer.ts` turns an MCP client config (`mcpServers` or `servers`) into a draft config. It copies only server names and the names of settings that look like secrets. It never copies commands, arguments, URLs, headers or values, because those can hold secrets, and a test plants a fake token in each place and checks it never reaches the output. Tools come out empty with a note that the score is not meaningful yet, because a client config says which servers an agent uses, not what their tools can read or write. A secret-looking setting becomes a credential with expiry `never` and no scopes, the cautious default, to be edited by hand. No score rule was added.

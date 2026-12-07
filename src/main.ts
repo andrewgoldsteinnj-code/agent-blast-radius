@@ -2,6 +2,7 @@
 // third-party code. The page's Content-Security-Policy also blocks network calls.
 
 import { analyze, applyCut, LEG_LABEL, type Analysis, type CutOption, type Leg } from "./analyze.ts";
+import { importMcpConfig } from "./importer.ts";
 import { ConfigError, MAX_INPUT_BYTES, parseConfig, type AgentConfig } from "./model.ts";
 import { renderGraph } from "./render.ts";
 import { SAMPLES } from "./samples.ts";
@@ -23,6 +24,8 @@ const picker = $<HTMLSelectElement>("sample");
 const editor = $<HTMLTextAreaElement>("config");
 const fileInput = $<HTMLInputElement>("file");
 const errorBox = $("error");
+const notice = $("notice");
+const mcpInput = $<HTMLInputElement>("mcpfile");
 const results = $("results");
 
 function scoreCard(title: string, a: Analysis): HTMLElement {
@@ -167,6 +170,7 @@ function legend(): HTMLElement {
 
 function run(): void {
   errorBox.textContent = "";
+  notice.replaceChildren();
   try {
     show(parseConfig(editor.value));
   } catch (e) {
@@ -198,5 +202,26 @@ fileInput.addEventListener("change", async () => {
   // Read locally; the file never leaves the browser.
   editor.value = await file.text();
   run();
+});
+mcpInput.addEventListener("change", async () => {
+  const file = mcpInput.files?.[0];
+  if (!file) return;
+  if (file.size > MAX_INPUT_BYTES) {
+    results.replaceChildren();
+    errorBox.textContent = `Can't read this config: the file is larger than ${MAX_INPUT_BYTES} bytes`;
+    return;
+  }
+  // Read locally. Only server and setting names are used; no value is copied.
+  try {
+    const { config, notes } = importMcpConfig(await file.text());
+    editor.value = JSON.stringify(config, null, 2);
+    run();
+    const list = h("ul");
+    for (const n of notes) list.append(h("li", n));
+    notice.replaceChildren(list);
+  } catch (e) {
+    results.replaceChildren();
+    errorBox.textContent = e instanceof ConfigError ? `Can't import this config: ${e.message}` : `Unexpected error: ${String(e)}`;
+  }
 });
 loadSample(0);
