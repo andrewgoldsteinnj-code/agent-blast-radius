@@ -32,3 +32,6 @@
 
 ## Sample links (Dec 7, 2026)
 - `#sample=N` opens built-in sample N (DECISIONS D12). `sampleFromHash` is in `src/samples.ts` with `tests/samples.test.ts`; checked in headless Chromium (links, bad links, picker updates the hash). 59 tests pass. No Pages workflow added: the repo is private, and the GitHub-owned Pages actions could not be looked up from this session to pin them.
+
+## 2026-12-07: recorded demo
+- Added `demo/`: a video of about 1 minute 40 seconds (synthetic voice, closed captions, a second copy with captions burned in) and a click-through page. The recording checks the 75 to 30 and 72 scores against the page and the network log against the page's own address.

@@ -8,6 +8,9 @@ It runs only in your browser. Nothing you load is sent anywhere.
 
 ![Inbox assistant sample: score 75 critical before, 30 medium after removing send_email](docs/screenshot.png)
 
+## Recorded demo
+A video with a synthetic voice and closed captions, plus a click-through of the same steps, as plain static files: [demo/README.md](demo/README.md).
+
 ## Try it
 ```bash
 npm ci
