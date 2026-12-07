@@ -14,7 +14,7 @@ npm ci
 npm run build
 npm run serve   # http://127.0.0.1:8080/
 ```
-Pick a sample, edit the JSON, or load your own file. The format is in [SCHEMA.md](SCHEMA.md).
+Pick a sample, edit the JSON, or load your own file. A link ending `#sample=6` opens that sample (1 is the first), so a write-up can point at one setup. The format is in [SCHEMA.md](SCHEMA.md).
 
 ## The samples
 | Sample | Trifecta | Score | Smallest fix |
