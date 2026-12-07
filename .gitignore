@@ -5,3 +5,5 @@
 node_modules/
 site/js/
 osv.json
+demo/build/audio/
+demo/build/timeline.json

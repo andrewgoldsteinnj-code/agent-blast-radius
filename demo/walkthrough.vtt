@@ -1,0 +1,92 @@
+WEBVTT
+
+1
+00:00:00.150 --> 00:00:05.377
+If a prompt injection fooled your AI
+agent, what could it reach?
+
+2
+00:00:05.377 --> 00:00:08.426
+This is the Agent Blast Radius Analyzer.
+
+3
+00:00:08.426 --> 00:00:11.040
+Everything here is a fictional sample.
+
+4
+00:00:11.945 --> 00:00:16.901
+You describe an agent's tools,
+credentials and data in a small file.
+
+5
+00:00:16.901 --> 00:00:20.205
+The page draws everything the
+agent can reach.
+
+6
+00:00:21.110 --> 00:00:23.687
+This sales assistant scores
+seventy-five, critical.
+
+7
+00:00:23.687 --> 00:00:33.570
+It has all three parts of the lethal trifecta: it reads untrusted
+input, it reads private data, and it can send data out.
+
+8
+00:00:34.471 --> 00:00:38.344
+The graph shows each tool and
+what it touches.
+
+9
+00:00:38.344 --> 00:00:45.231
+One line reads untrusted email, others read customer
+records, and one sends email to any address.
+
+10
+00:00:46.138 --> 00:00:50.430
+Every point comes from a named rule,
+shown with the reason.
+
+11
+00:00:50.430 --> 00:00:56.673
+Forty points for the trifecta, and smaller ones for
+things like a credential that never expires.
+
+12
+00:00:57.580 --> 00:01:01.874
+Then it finds the smallest cuts
+that break the trifecta.
+
+13
+00:01:01.874 --> 00:01:08.315
+Removing one permission, sending email to any address,
+drops the score from seventy-five to thirty.
+
+14
+00:01:09.226 --> 00:01:11.478
+It also handles several agents.
+
+15
+00:01:11.478 --> 00:01:18.234
+A triage bot files contact form messages as
+tickets, and a refunds agent reads them.
+
+16
+00:01:18.234 --> 00:01:24.541
+The queue carries the planted text along, so the
+refunds agent scores seventy-two, high.
+
+17
+00:01:25.452 --> 00:01:27.929
+It runs only in your browser.
+
+18
+00:01:27.929 --> 00:01:35.362
+The page policy blocks network calls, and during this
+recording the network log showed nothing leaving the page.
+
+19
+00:01:36.273 --> 00:01:41.178
+The samples are fictional, and the scores
+are a documented judgment call.
