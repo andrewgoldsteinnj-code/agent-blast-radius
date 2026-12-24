@@ -38,3 +38,6 @@
 
 ## 2026-12-16: portfolio wording cleanup
 - Reworded the local checks paragraph in the README.
+
+## 2026-12-16: CI pin fix
+- ci.yml pinned the shared appsec workflow to 48f21b9, which no longer exists after appsec-pipeline's history rewrite (Dec 10), so every CI run failed before any job started. Re-pinned to d133d66, the commit the other repos use. DECISIONS D8 updated. Same stale pin is still in agent-honeypot.
