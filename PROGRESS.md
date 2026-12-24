@@ -35,3 +35,6 @@
 
 ## 2026-12-07: recorded demo
 - Added `demo/`: a video of about 1 minute 40 seconds (synthetic voice, closed captions, a second copy with captions burned in) and a click-through page. The recording checks the 75 to 30 and 72 scores against the page and the network log against the page's own address.
+
+## 2026-12-16: portfolio wording cleanup
+- Reworded the local checks paragraph in the README.
