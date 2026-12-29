@@ -60,6 +60,7 @@ It needs bash, git, curl, python3 and Docker (Semgrep runs in its pinned image).
 - Credential scopes are shown but not scored.
 - It doesn't connect to or scan any real MCP server. The importer reads a Claude Desktop, Cursor or VS Code config for server names only, so you still fill in what each server's tools can read and write (the client config doesn't say).
 - Cut suggestions remove permissions; narrowing one (for example "email only our own domain") is left to you.
+- The phone layout (stacked findings, a graph that scrolls sideways) was checked in headless Chromium at several widths, not on real phones.
 
 More ideas are in [NEXT.md](NEXT.md). Security design: [THREAT_MODEL.md](THREAT_MODEL.md), [SECURITY.md](SECURITY.md).
 

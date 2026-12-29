@@ -41,3 +41,10 @@
 
 ## 2026-12-16: CI pin fix
 - ci.yml pinned the shared appsec workflow to 48f21b9, which no longer exists after appsec-pipeline's history rewrite (Dec 10), so every CI run failed before any job started. Re-pinned to d133d66, the commit the other repos use. DECISIONS D8 updated. Same stale pin is still in agent-honeypot.
+
+## 2026-12-29: phone layout
+- At 390 px wide the page scrolled sideways by 102 px (172 px at 320 px): the sample picker was as wide as its longest name, and the findings table had no-wrap cells. The graph was also too small to read there (labels about 4 px).
+- `site/style.css`: the picker and buttons shrink to the screen. On narrow screens each findings row stacks (points and rule on one line, the reason below), and the graph sits in a box that scrolls sideways at a readable size (labels about 11 px).
+- `src/main.ts`: the graph and the agent table go in a `scrollBox` (labelled, and a keyboard can focus it and scroll it). No analysis rule changed, so no score changed and DECISIONS needs no entry.
+- Checked in headless Chromium at 1280, 768, 641, 640, 390, 360 and 320 px on all seven samples: no sideways page scroll, no console errors, no request to another host. The five-column agent table scrolls inside its box at 320 px. Arrow keys scroll the graph box. Not tried on real phones (README known limits).
+- 63 tests pass (4 new in `tests/phone-layout.test.ts`; they read the CSS and `main.ts` as text and do not lay anything out). `tsc` clean. `scripts/check.sh --skip sast`: tests, secrets and deps PASS. Docker was not available, so Semgrep ran from pip with the same packs and the same gate: no blocking findings.
