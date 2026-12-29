@@ -27,7 +27,8 @@ h3 { margin: 28px 0 10px; font-size: 17px; }
 
 .input { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin: 16px 0; }
 .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
-select, button { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); background: #fff; }
+select, button { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); background: #fff; max-width: 100%; }
+.controls label { max-width: 100%; }
 button { cursor: pointer; }
 button:hover { border-color: var(--ink); }
 details { margin-top: 10px; }
@@ -87,6 +88,12 @@ textarea { width: 100%; min-height: 320px; font: 12px/1.4 ui-monospace, Menlo, C
 .findings .subjects { color: var(--muted); font-size: 12px; margin-top: 2px; }
 .trifecta-row { background: #fef2f2; }
 
+/* Wide pieces (the graph, the agent table) scroll inside this box, so the page itself never scrolls sideways. */
+.scroll-x { overflow-x: auto; margin-top: 10px; }
+.scroll-x > .graph, .scroll-x > .findings { margin-top: 0; }
+.scroll-x:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.graph-hint { display: none; }
+
 .cuts { display: flex; flex-direction: column; gap: 8px; }
 .cuts button { text-align: left; }
 .cuts button.chosen { border-color: var(--egress); background: #fef2f2; font-weight: 600; }
@@ -96,3 +103,16 @@ footer { padding: 30px 20px; }
 .findings td.yes { color: var(--egress); font-weight: 700; }
 #notice { margin-top: 8px; font-size: 0.95em; }
 #notice:empty { display: none; }
+
+/* Phones: keep the graph readable (scroll it), and turn each findings row into a short block. */
+@media (max-width: 40rem) {
+  .scroll-x > .graph { min-width: 900px; }
+  .graph-hint { display: block; margin: 8px 0 0; }
+  .findings.agents th, .findings.agents td { padding: 8px 6px; }
+  .findings:not(.agents), .findings:not(.agents) tbody { display: block; }
+  .findings:not(.agents) tr:first-child { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .findings:not(.agents) tr { display: grid; grid-template-columns: 2.6rem 1fr; column-gap: 8px; row-gap: 2px; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+  .findings:not(.agents) td { display: block; min-width: 0; padding: 0; border: 0; }
+  .findings:not(.agents) td[colspan], .findings:not(.agents) td:nth-child(3) { grid-column: 1 / -1; }
+  .findings:not(.agents) .rule { white-space: normal; overflow-wrap: anywhere; align-self: center; }
+}

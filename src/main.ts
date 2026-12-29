@@ -28,6 +28,20 @@ const notice = $("notice");
 const mcpInput = $<HTMLInputElement>("mcpfile");
 const results = $("results");
 
+/**
+ * A box that scrolls sideways when its content is wider than the screen (a
+ * phone), so the page itself never does. The graph and the agent table sit in
+ * one. It can take focus, so a keyboard can scroll it.
+ */
+function scrollBox(child: Element, label: string): HTMLElement {
+  const box = h("div", "", "scroll-x");
+  box.tabIndex = 0;
+  box.setAttribute("role", "region");
+  box.setAttribute("aria-label", label);
+  box.append(child);
+  return box;
+}
+
 function scoreCard(title: string, a: Analysis): HTMLElement {
   const card = h("div", "", `score band-${a.band}`);
   card.append(h("div", title, "score-title"), h("div", String(a.score), "score-number"), h("div", a.band, "score-band"));
@@ -117,8 +131,13 @@ function show(cfg: AgentConfig): void {
   results.append(top);
 
   const several = cfg.agents.length > 1;
-  if (several) results.append(h("h3", "Each agent's legs"), agentTable(cfg, before));
-  results.append(h("h3", several ? "What these agents can reach" : "What this agent can reach"), legend(), renderGraph(cfg, before));
+  if (several) results.append(h("h3", "Each agent's legs"), scrollBox(agentTable(cfg, before), "Each agent's legs"));
+  results.append(
+    h("h3", several ? "What these agents can reach" : "What this agent can reach"),
+    legend(),
+    h("p", "On a narrow screen, scroll the graph sideways.", "hint graph-hint"),
+    scrollBox(renderGraph(cfg, before), "Reach graph"),
+  );
   results.append(h("h3", "Where the score comes from"), findingsList(before));
 
   if (before.cuts.length === 0) return;
@@ -142,7 +161,7 @@ function show(cfg: AgentConfig): void {
       after.replaceChildren();
       const cards = h("div", "", "summary");
       cards.append(scoreCard("Before", before), scoreCard("After", a));
-      after.append(cards, renderGraph(cutCfg, a, cut.edges), findingsList(a));
+      after.append(cards, scrollBox(renderGraph(cutCfg, a, cut.edges), "Reach graph after the cut"), findingsList(a));
     });
     options.append(button);
     if (i === 0) queueMicrotask(() => button.click());
